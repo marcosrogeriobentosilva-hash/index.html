@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino Besi">
+<meta name="theme-color" content="#0A0A0A">
+<title>Treino Besi</title>
+
+<script>
+const manifest = {
+  name: "Treino Besi — A/B/C/D/E",
+  short_name: "Treino Besi",
+  description: "Musculação Old School | Hipertrofia + Força + Condicionamento",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0A0A0A",
+  theme_color: "#C8972A",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230A0A0A'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle' fill='%23C8972A'%3E🏋%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230A0A0A'/%3E%3Ctext x='256' y='350' font-size='300' text-anchor='middle' fill='%23C8972A'%3E🏋%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+document.write('<link rel="manifest" href="' + URL.createObjectURL(blob) + '">');
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --gold: #C8972A;
+    --gold-light: #E5B84A;
+    --gold-dim: rgba(200,151,42,0.15);
+    --black: #0A0A0A;
+    --dark: #111111;
+    --card: #181818;
+    --border: rgba(255,255,255,0.07);
+    --text: #E8E8E8;
+    --muted: #888;
+    --red: #C0392B;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--black);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overscroll-behavior: none;
+  }
+
+  /* INSTALL BANNER */
+  #install-banner {
+    display: none;
+    position: fixed;
+    bottom: calc(16px + var(--safe-bottom));
+    left: 50%; transform: translateX(-50%);
+    background: #1A1A1A;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 18px;
+    z-index: 9999;
+    width: calc(100% - 32px);
+    max-width: 420px;
+    box-shadow: 0 8px 40px rgba(200,151,42,0.2);
+    animation: slideUp 0.4s ease;
+  }
+  @keyframes slideUp { from { transform: translateX(-50%) translateY(20px); opacity:0; } to { transform: translateX(-50%) translateY(0); opacity:1; } }
+  #install-banner.show { display: flex; align-items: center; gap: 12px; }
+  .install-icon { font-size: 26px; flex-shrink: 0; }
+  .install-text { flex: 1; }
+  .install-text strong { color: var(--gold); font-size: 14px; display: block; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+  .install-text span { color: var(--muted); font-size: 12px; }
+  .install-btn { background: var(--gold); color: var(--black); border: none; border-radius: 8px; padding: 8px 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .install-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0; }
+
+  /* IOS HINT */
+  #ios-hint {
+    display: none;
+    position: fixed;
+    bottom: calc(16px + var(--safe-bottom));
+    left: 50%; transform: translateX(-50%);
+    background: #1A1A1A;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 18px 20px;
+    z-index: 9999;
+    width: calc(100% - 32px);
+    max-width: 420px;
+    box-shadow: 0 8px 40px rgba(200,151,42,0.2);
+    text-align: center;
+    animation: slideUp 0.4s ease;
+  }
+  #ios-hint.show { display: block; }
+  .ios-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  .ios-steps { color: rgba(255,255,255,0.7); font-size: 13px; line-height: 2; margin-top: 10px; }
+  .ios-steps span { color: var(--gold-light); font-weight: 600; }
+  .ios-close { background: var(--gold-dim); border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; padding: 10px 20px; margin-top: 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; width: 100%; }
+
+  /* HERO */
+  .hero {
+    background: var(--dark);
+    padding: calc(var(--safe-top) + 36px) 20px 28px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,151,42,0.3);
+    padding: 5px 14px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .stat {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    background: var(--dark);
+  }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--gold);
+    display: block;
+    letter-spacing: 1px;
+  }
+  .stat-lbl {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* TABS */
+  .tabs-wrap {
+    background: var(--dark);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 64px;
+    padding: 12px 6px 10px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-day { font-family: 'Bebas Neue', sans-serif; font-size: 22px; display: block; margin-bottom: 1px; letter-spacing: 2px; }
+
+  /* CONTENT */
+  .content {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 18px 14px calc(80px + var(--safe-bottom));
+  }
+  .day-section { display: none; }
+  .day-section.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* WARNING BOX */
+  .warn-box {
+    background: rgba(192,57,43,0.1);
+    border: 1px solid rgba(192,57,43,0.3);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.5;
+  }
+  .warn-box strong { color: #E74C3C; }
+
+  /* DAY HEADER */
+  .day-header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .day-badge {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--black);
+    flex-shrink: 0;
+    letter-spacing: 1px;
+  }
+  .day-info h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .day-info p { color: var(--muted); font-size: 12px; margin-top: 3px; letter-spacing: 0.5px; }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-label strong { color: var(--gold); }
+  .progress-bar { background: rgba(255,255,255,0.07); border-radius: 2px; height: 4px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+  /* EXERCISE CARD */
+  .exercise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+    touch-action: manipulation;
+  }
+  .exercise-card.open { border-color: rgba(200,151,42,0.4); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    min-height: 56px;
+  }
+  .card-num {
+    width: 32px; height: 32px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(200,151,42,0.3);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    color: var(--gold);
+    flex-shrink: 0;
+    letter-spacing: 1px;
+  }
+  .card-name { flex: 1; }
+  .card-name h3 { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .card-series {
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .card-arrow { color: var(--muted); font-size: 14px; transition: transform 0.3s; margin-left: 6px; flex-shrink: 0; }
+  .exercise-card.open .card-arrow { transform: rotate(180deg); color: var(--gold); }
+
+  .card-body { display: none; border-top: 1px solid var(--border); }
+  .exercise-card.open .card-body { display: block; }
+
+  .gif-wrap { background: #080808; text-align: center; padding: 14px; }
+  .gif-wrap img { max-width: 100%; max-height: 200px; border-radius: 6px; object-fit: contain; }
+
+  .card-details { padding: 14px; }
+  .detail-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .detail-chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    flex: 1;
+    text-align: center;
+  }
+  .detail-chip span { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .detail-chip strong { color: var(--text); font-size: 13px; font-weight: 600; }
+
+  /* METHOD TAG */
+  .method-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(200,151,42,0.1);
+    border: 1px solid rgba(200,151,42,0.25);
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .method-tag::before { content: '⚡'; font-size: 10px; }
+
+  .tip-box {
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--gold);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.5;
+  }
+  .tip-box strong { color: var(--gold-light); }
+
+  /* CARDIO BLOCK */
+  .cardio-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cardio-icon { font-size: 28px; }
+  .cardio-info h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  .cardio-info p { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.5; }
+
+  /* PROGRESSÃO SECTION */
+  .prog-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .prog-section h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .prog-item {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.55;
+  }
+  .prog-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .prog-item strong { color: var(--gold-light); display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+
+  @media (max-width: 380px) {
+    .hero h1 { font-size: 42px; }
+    .tab { min-width: 56px; font-size: 10px; }
+    .tab-day { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="install-banner">
+  <span class="install-icon">🏋️</span>
+  <div class="install-text">
+    <strong>Instalar App</strong>
+    <span>Acesso direto na tela inicial</span>
+  </div>
+  <button class="install-btn" id="install-btn">Instalar</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+</div>
+
+<div id="ios-hint">
+  <div class="ios-title">📲 Instalar no iPhone</div>
+  <div class="ios-steps">
+    1. Toque em <span>Compartilhar</span> (ícone na barra inferior)<br>
+    2. Role e toque em <span>"Adicionar à Tela de Início"</span><br>
+    3. Toque em <span>Adicionar</span> ✓
+  </div>
+  <button class="ios-close" onclick="document.getElementById('ios-hint').classList.remove('show')">Entendi</button>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Musculação Old School</div>
+  <h1>TREINO <span>BESI</span></h1>
+  <div class="hero-sub">Hipertrofia · Força · Condicionamento</div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-val">5</span><span class="stat-lbl">Dias</span></div>
+    <div class="stat"><span class="stat-val">Old</span><span class="stat-lbl">Estilo</span></div>
+    <div class="stat"><span class="stat-val">Força</span><span class="stat-lbl">Foco</span></div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="showDay('a', this)"><span class="tab-day">A</span>Costas</button>
+    <button class="tab" onclick="showDay('b', this)"><span class="tab-day">B</span>Peito</button>
+    <button class="tab" onclick="showDay('c', this)"><span class="tab-day">C</span>Ombro</button>
+    <button class="tab" onclick="showDay('d', this)"><span class="tab-day">D</span>Perna</button>
+    <button class="tab" onclick="showDay('e', this)"><span class="tab-day">E</span>Bíceps</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- DIA A: COSTAS -->
+<div class="day-section active" id="day-a">
+  <div class="day-header">
+    <div class="day-badge">A</div>
+    <div class="day-info">
+      <h2>Costas</h2>
+      <p>Segunda-feira · 6 exercícios · Cinto obrigatório nas trações pesadas</p>
+    </div>
+  </div>
+  <div class="warn-box"><strong>⚠ Atenção:</strong> Começa a semana aqui. Cinto obrigatório nos exercícios de tração pesada.</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Progresso</span><strong id="prog-a-txt">0 / 6</strong></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-a" style="width:0%"></div></div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'a',6)">
+    <div class="card-top">
+      <div class="card-num">1</div>
+      <div class="card-name"><h3>Puxada Frontal na Polia (pegada larga)</h3></div>
+      <div class="card-series">5x6-10</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3o7TKzE1BVEtnxD7wA/giphy.gif" alt="Puxada"></div>
+      <div class="card-details">
+        <div class="method-tag">Pirâmide Crescente</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>5</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>6–10</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>90s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Pegada pronada larga. Puxa até o queixo com cotovelos apontados para baixo. Retração escapular no final. Aumenta o peso a cada série.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'a',6)">
+    <div class="card-top">
+      <div class="card-num">2</div>
+      <div class="card-name"><h3>Remada na Máquina (Peito Apoiado)</h3></div>
+      <div class="card-series">4x8-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif" alt="Remada"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>8–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>75s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Peito apoiado no suporte. Puxa em direção ao abdômen. Junta as escápulas no final. Lombar protegida pelo encosto.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'a',6)">
+    <div class="card-top">
+      <div class="card-num">3</div>
+      <div class="card-name"><h3>Remada Unilateral no Cabo Baixo</h3></div>
+      <div class="card-series">4x10-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3oEjI5P7RD2WFQyPyU/giphy.gif" alt="Remada Unilateral"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>10–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Unilateral. Permite maior amplitude. Cotovelo passando a linha do tronco. Rotação leve do tronco para maximizar contração.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'a',6)">
+    <div class="card-top">
+      <div class="card-num">4</div>
+      <div class="card-name"><h3>Puxada Triângulo (Pegada Neutra)</h3></div>
+      <div class="card-series">3x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/xT9IgG50Lg7rusONqQ/giphy.gif" alt="Puxada Triângulo"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Pegada neutra (palmas uma para a outra). Ativa o dorsal baixo. Puxa em direção ao esterno. Maior ativação da parte inferior das costas.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'a',6)">
+    <div class="card-top">
+      <div class="card-num">5</div>
+      <div class="card-name"><h3>Pullover na Polia Alta</h3></div>
+      <div class="card-series">3x15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26tP4gFBzFP7I6ogo/giphy.gif" alt="Pullover"></div>
+      <div class="card-details">
+        <div class="method-tag">Pico de Contração</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Braços retos. Puxa de cima para baixo sentindo o dorsal alongar e contrair. Segura 1s no pico de contração. Não usa momento.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'a',6)">
+    <div class="card-top">
+      <div class="card-num">6</div>
+      <div class="card-name"><h3>Hiperextensão (Lombar/Glúteo)</h3></div>
+      <div class="card-series">3x15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26BRwW3ckGjcZmsxO/giphy.gif" alt="Hiperextensão"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Controlada, sem carga extra. Foco na lombar e glúteo. Sobe até a linha do quadril — não hiperstende a lombar no topo.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIA B: PEITO + TRÍCEPS -->
+<div class="day-section" id="day-b">
+  <div class="day-header">
+    <div class="day-badge">B</div>
+    <div class="day-info">
+      <h2>Peito + Tríceps</h2>
+      <p>Terça-feira · 6 exercícios · Pré-exaustão antes do supino</p>
+    </div>
+  </div>
+  <div class="warn-box"><strong>⚠ Protocolo:</strong> Pré-exaustão antes do supino para quebrar o platô. Sem barra — apenas halteres.</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Progresso</span><strong id="prog-b-txt">0 / 6</strong></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-b" style="width:0%"></div></div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'b',6)">
+    <div class="card-top">
+      <div class="card-num">1</div>
+      <div class="card-name"><h3>Crossover Cabo Alto (Pré-exaustão)</h3></div>
+      <div class="card-series">3x15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif" alt="Crossover"></div>
+      <div class="card-details">
+        <div class="method-tag">Pré-exaustão</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Faça ANTES do supino. Isola o peitoral antes do exercício composto. Cotovelos levemente flexionados. Foca na contração — peso leve aqui.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'b',6)">
+    <div class="card-top">
+      <div class="card-num">2</div>
+      <div class="card-name"><h3>Supino Inclinado com Halteres</h3></div>
+      <div class="card-series">5x6-10</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3o7TKU8RvQuomFfUUU/giphy.gif" alt="Supino Inclinado"></div>
+      <div class="card-details">
+        <div class="method-tag">Rest-pause na última série</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>5</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>6–10</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>90s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Rest-pause:</strong> Na última série — vai até a falha, descansa 15s, faz +3-4 reps. Mais 15s, +2-3 reps. Transforma 8 reps em 14-15 com o mesmo peso.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'b',6)">
+    <div class="card-top">
+      <div class="card-num">3</div>
+      <div class="card-name"><h3>Supino Reto com Halteres</h3></div>
+      <div class="card-series">4x8-10</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3o7TKzE1BVEtnxD7wA/giphy.gif" alt="Supino Reto"></div>
+      <div class="card-details">
+        <div class="method-tag">Tempo 4-1-1</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>8–10</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>75s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Cadência 4-1-1:</strong> 4s descendo, 1s parado no fundo, explode subindo. Com 36kg isso vira o equivalente a 50kg de estímulo. Foca no controle excêntrico.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'b',6)">
+    <div class="card-top">
+      <div class="card-num">4</div>
+      <div class="card-name"><h3>Crucifixo Inclinado com Halteres</h3></div>
+      <div class="card-series">3x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l4FGGafcOHmrlQxG0/giphy.gif" alt="Crucifixo"></div>
+      <div class="card-details">
+        <div class="method-tag">Negativa Controlada</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Negativa de 3-4s. Sente o alongamento do peitoral na descida. Braços levemente dobrados. Peso moderado — a velocidade é o diferencial aqui.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'b',6)">
+    <div class="card-top">
+      <div class="card-num">5</div>
+      <div class="card-name"><h3>Tríceps Testa com Halteres</h3></div>
+      <div class="card-series">4x10-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/xT9IgG50Lg7rusONqQ/giphy.gif" alt="Tríceps Testa"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>10–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Deitado. Cotovelos apontados para o teto, fixos. Desce os halteres em direção à testa. Extensão completa no topo sem travar os cotovelos.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'b',6)">
+    <div class="card-top">
+      <div class="card-num">6</div>
+      <div class="card-name"><h3>Tríceps Polia (Barra W)</h3></div>
+      <div class="card-series">3x15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26tP4gFBzFP7I6ogo/giphy.gif" alt="Tríceps Polia"></div>
+      <div class="card-details">
+        <div class="method-tag">Drop-set na última série</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Drop-set:</strong> Última série — vai até a falha, reduz 30-40% do peso imediatamente, continua sem descanso. Cotovelos colados ao corpo. Extensão completa.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIA C: OMBRO + TRAPÉZIO -->
+<div class="day-section" id="day-c">
+  <div class="day-header">
+    <div class="day-badge">C</div>
+    <div class="day-info">
+      <h2>Ombro + Trapézio</h2>
+      <p>Quarta-feira · 6 exercícios</p>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Progresso</span><strong id="prog-c-txt">0 / 6</strong></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-c" style="width:0%"></div></div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'c',6)">
+    <div class="card-top">
+      <div class="card-num">1</div>
+      <div class="card-name"><h3>Desenvolvimento com Halteres Sentado</h3></div>
+      <div class="card-series">5x6-10</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3oEjI5P7RD2WFQyPyU/giphy.gif" alt="Desenvolvimento"></div>
+      <div class="card-details">
+        <div class="method-tag">Pirâmide Crescente</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>5</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>6–10</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>90s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Sentado, costas retas. Aumenta o peso a cada série. Não trava os cotovelos no topo. Cotovelos a 90° no início do movimento.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'c',6)">
+    <div class="card-top">
+      <div class="card-num">2</div>
+      <div class="card-name"><h3>Elevação Lateral com Halteres</h3></div>
+      <div class="card-series">4x12-15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26BRwW3ckGjcZmsxO/giphy.gif" alt="Elevação Lateral"></div>
+      <div class="card-details">
+        <div class="method-tag">Rest-pause na última série</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12–15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Cotovelo levemente dobrado. Sobe até a linha do ombro — não acima. Pequena inclinação do polegar para baixo para ativar o deltoide médio.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'c',6)">
+    <div class="card-top">
+      <div class="card-num">3</div>
+      <div class="card-name"><h3>Elevação Lateral no Cabo (Unilateral)</h3></div>
+      <div class="card-series">3x15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l4FGGafcOHmrlQxG0/giphy.gif" alt="Elevação Lateral Cabo"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15 por lado</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Cabo na polia baixa cruzando o corpo. Tensão constante ao longo do movimento — diferente do halter que perde tensão no início.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'c',6)">
+    <div class="card-top">
+      <div class="card-num">4</div>
+      <div class="card-name"><h3>Elevação Frontal Alternada</h3></div>
+      <div class="card-series">3x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3o7TKzE1BVEtnxD7wA/giphy.gif" alt="Elevação Frontal"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12 por lado</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Alternado. Braço reto ou levemente flexionado. Sobe até a linha dos olhos. Não usa o tronco para ajudar. Foco no deltoide anterior.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'c',6)">
+    <div class="card-top">
+      <div class="card-num">5</div>
+      <div class="card-name"><h3>Crucifixo Invertido (Posterior)</h3></div>
+      <div class="card-series">4x12-15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/xT9IgG50Lg7rusONqQ/giphy.gif" alt="Crucifixo Invertido"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12–15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Inclinado à frente ou deitado de bruços. Abre os braços para os lados. Ativa o deltoide posterior — essencial para ombro equilibrado e saudável.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'c',6)">
+    <div class="card-top">
+      <div class="card-num">6</div>
+      <div class="card-name"><h3>Encolhimento com Halteres</h3></div>
+      <div class="card-series">4x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26tP4gFBzFP7I6ogo/giphy.gif" alt="Encolhimento"></div>
+      <div class="card-details">
+        <div class="method-tag">Isometria no Topo</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Isometria:</strong> Segura 2s no topo de cada rep. Não rotaciona os ombros — movimento vertical puro. Desce com controle para sentir o alongamento do trapézio.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIA D: PERNA -->
+<div class="day-section" id="day-d">
+  <div class="day-header">
+    <div class="day-badge">D</div>
+    <div class="day-info">
+      <h2>Perna</h2>
+      <p>Quinta-feira · 6 exercícios · Sem agachamento livre</p>
+    </div>
+  </div>
+  <div class="warn-box"><strong>⚠ Protocolo:</strong> Sem agachamento livre. Leg press com encosto reclinado e pegada alta para poupar a lombar.</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Progresso</span><strong id="prog-d-txt">0 / 6</strong></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-d" style="width:0%"></div></div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'d',6)">
+    <div class="card-top">
+      <div class="card-num">1</div>
+      <div class="card-name"><h3>Hack Squat</h3></div>
+      <div class="card-series">5x8-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3oEjI5P7RD2WFQyPyU/giphy.gif" alt="Hack Squat"></div>
+      <div class="card-details">
+        <div class="method-tag">Pirâmide Crescente</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>5</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>8–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>90s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Lombar colada ao encosto. Pés no meio da plataforma. Desce controlado. Aumenta o peso a cada série. Joelhos na linha dos pés.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'d',6)">
+    <div class="card-top">
+      <div class="card-num">2</div>
+      <div class="card-name"><h3>Leg Press (Pegada Alta, Encosto Reclinado)</h3></div>
+      <div class="card-series">4x10-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l4FGGafcOHmrlQxG0/giphy.gif" alt="Leg Press"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>10–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>75s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Pés altos na plataforma. Encosto reclinado para proteger a lombar. Desce até 90° sem tirar a lombar do encosto. Não trava os joelhos na subida.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'d',6)">
+    <div class="card-top">
+      <div class="card-num">3</div>
+      <div class="card-name"><h3>Cadeira Extensora</h3></div>
+      <div class="card-series">4x12-15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3oEjI5P7RD2WFQyPyU/giphy.gif" alt="Extensora"></div>
+      <div class="card-details">
+        <div class="method-tag">Drop-set na última série</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12–15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Drop-set:</strong> Última série até a falha, reduz 30% do peso e continua imediatamente. Estende completamente. Segura 1s no topo. Desce controlado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'d',6)">
+    <div class="card-top">
+      <div class="card-num">4</div>
+      <div class="card-name"><h3>Cadeira Flexora Deitada</h3></div>
+      <div class="card-series">4x10-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/xT9IgG50Lg7rusONqQ/giphy.gif" alt="Flexora Deitada"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>10–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Deitado de bruços. Quadril encostado no banco. Sobe o calcanhar em direção ao glúteo. Não levanta o quadril para ajudar.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'d',6)">
+    <div class="card-top">
+      <div class="card-num">5</div>
+      <div class="card-name"><h3>Cadeira Flexora Sentada</h3></div>
+      <div class="card-series">3x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26BRwW3ckGjcZmsxO/giphy.gif" alt="Flexora Sentada"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Sentada. Ativa o bíceps femoral em posição diferente da deitada. Puxa os calcanhares para baixo. Segura 1s no final do movimento.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'d',6)">
+    <div class="card-top">
+      <div class="card-num">6</div>
+      <div class="card-name"><h3>Panturrilha em Pé (Máquina ou Smith)</h3></div>
+      <div class="card-series">5x15-20</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif" alt="Panturrilha"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>5</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15–20</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>30s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Sem descanso entre os lados (se unilateral). Sobe na ponta e segura 1s no topo. Desce até o máximo de alongamento. Lento e controlado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cardio-block">
+    <div class="cardio-icon">🚶</div>
+    <div class="cardio-info">
+      <h3>Cardio — Opcional</h3>
+      <p>20–30 min de caminhada após o treino. Ritmo 130 bpm. Recuperação ativa.</p>
+    </div>
+  </div>
+</div>
+
+<!-- DIA E: BÍCEPS + ANTEBRAÇO + ABDÔMEN -->
+<div class="day-section" id="day-e">
+  <div class="day-header">
+    <div class="day-badge" style="background: var(--gold-light); color: #000;">E</div>
+    <div class="day-info">
+      <h2>Bíceps + Antebraço + Abdômen</h2>
+      <p>Sexta-feira · 7 exercícios · Encerra a semana</p>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Progresso</span><strong id="prog-e-txt">0 / 7</strong></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-e" style="width:0%"></div></div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">1</div>
+      <div class="card-name"><h3>Rosca Direta com Barra W</h3></div>
+      <div class="card-series">4x8-10</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3o7TKzE1BVEtnxD7wA/giphy.gif" alt="Rosca Direta"></div>
+      <div class="card-details">
+        <div class="method-tag">Pirâmide Crescente</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>8–10</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>75s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Barra W reduz o estresse no pulso. Cotovelos fixos ao lado do corpo. Sobe contraindo o bíceps. Desce lentamente sem soltar a tensão.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">2</div>
+      <div class="card-name"><h3>Rosca Alternada com Halteres</h3></div>
+      <div class="card-series">4x10-12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26tP4gFBzFP7I6ogo/giphy.gif" alt="Rosca Alternada"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>4</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>10–12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Alternado. Supina o pulso ao subir (gira a palma para cima). Cotovelo fixo. Concentra no bíceps — não usa o ombro para ajudar.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">3</div>
+      <div class="card-name"><h3>Rosca Martelo</h3></div>
+      <div class="card-series">3x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/xT9IgG50Lg7rusONqQ/giphy.gif" alt="Rosca Martelo"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Pegada neutra (polegares para cima). Ativa bíceps braquial e braquiorradial. Dá espessura ao braço. Pode ser simultâneo ou alternado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">4</div>
+      <div class="card-name"><h3>Rosca Scott (Máquina ou Banco)</h3></div>
+      <div class="card-series">3x12</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3o7TKU8RvQuomFfUUU/giphy.gif" alt="Rosca Scott"></div>
+      <div class="card-details">
+        <div class="method-tag">Drop-set na última série</div>
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>12</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>60s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Drop-set:</strong> Cotovelo apoiado — isola completamente o bíceps. Última série: falha, reduz 30% e continua. Não usa impulso — o cotovelo não sai do apoio.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">5</div>
+      <div class="card-name"><h3>Rosca Punho (Antebraço)</h3></div>
+      <div class="card-series">3x15</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif" alt="Rosca Punho"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>30s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Antebraço apoiado na coxa ou banco. Flexiona e estende o punho. Amplitude total. Essencial para força de preensão e equilíbrio do antebraço.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">6</div>
+      <div class="card-name"><h3>Prancha Frontal</h3></div>
+      <div class="card-series">3x45-60s</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/26BRwW3ckGjcZmsxO/giphy.gif" alt="Prancha"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Tempo</span><strong>45–60s</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> Cotovelos abaixo dos ombros. Corpo reto da cabeça ao calcanhar. Contrai o abdômen e glúteo. Não deixa o quadril cair ou subir.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-card" onclick="toggleCard(this,'e',7)">
+    <div class="card-top">
+      <div class="card-num">7</div>
+      <div class="card-name"><h3>Abdominal Supra no Cabo/Polia</h3></div>
+      <div class="card-series">3x15-20</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="gif-wrap"><img src="https://media.giphy.com/media/3oEjI5P7RD2WFQyPyU/giphy.gif" alt="Abdominal Cabo"></div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><span>Séries</span><strong>3</strong></div>
+          <div class="detail-chip"><span>Reps</span><strong>15–20</strong></div>
+          <div class="detail-chip"><span>Descanso</span><strong>45s</strong></div>
+        </div>
+        <div class="tip-box"><strong>Execução:</strong> De joelhos na polia alta. Puxa a corda em direção aos joelhos contraindo o abdômen. Não usa os braços — o movimento vem da flexão do tronco.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cardio-block">
+    <div class="cardio-icon">🚶</div>
+    <div class="cardio-info">
+      <h3>Cardio — 3x por semana</h3>
+      <p>20–30 min · 130 bpm · Caminhada. Não todos os dias — recuperação também é treino.</p>
+    </div>
+  </div>
+
+  <!-- PROGRESSÃO -->
+  <div class="prog-section" style="margin-top:16px;">
+    <h3>⚡ Protocolos de Progressão — Peito</h3>
+    <div class="prog-item">
+      <strong>Rest-Pause</strong>
+      Chegou ao 36kg com 8 reps? Descansa 15s, faz +3-4. Mais 15s, +2-3. Vira 14-15 reps com o mesmo peso. Só então sobe o halter.
+    </div>
+    <div class="prog-item">
+      <strong>Tempo de Execução (4-1-1)</strong>
+      4s descendo, 1s no fundo, explode subindo. O 36kg vira 50kg de estímulo. O músculo não sabe o peso — sabe o tempo sob tensão.
+    </div>
+    <div class="prog-item">
+      <strong>Pré-exaustão</strong>
+      Crossover antes do supino. Peitoral já no limite quando chega no halter. Quebra o platô sem precisar aumentar carga.
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// PWA INSTALL
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+  }
+});
+
+// iOS
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+if (isIOS && !isStandalone) {
+  setTimeout(() => document.getElementById('ios-hint').classList.add('show'), 2500);
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  const swCode = `const C='treino-besi-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll([location.href]))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  const blob = new Blob([swCode], {type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+// NAVIGATION
+function showDay(day, btn) {
+  document.querySelectorAll('.day-section').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('day-' + day).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// PROGRESS TRACKER
+const progress = { a: new Set(), b: new Set(), c: new Set(), d: new Set(), e: new Set() };
+
+function toggleCard(card, day, total) {
+  const wasOpen = card.classList.contains('open');
+  card.classList.toggle('open');
+  if (day && total) {
+    const idx = Array.from(card.parentElement.querySelectorAll('.exercise-card')).indexOf(card);
+    if (!wasOpen) progress[day].add(idx);
+    const done = progress[day].size;
+    const pct = Math.round((done / total) * 100);
+    const fill = document.getElementById('prog-' + day);
+    const txt = document.getElementById('prog-' + day + '-txt');
+    if (fill) fill.style.width = pct + '%';
+    if (txt) txt.textContent = done + ' / ' + total;
+  }
+}
+</script>
+</body>
+</html>
